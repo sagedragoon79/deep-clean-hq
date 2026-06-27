@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Deep Clean HQ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --ink: #1A1A1A;
+    --ink-soft: #666;
+    --kaelen: #2D6A4F;
+    --kaelen-light: #D8F3DC;
+    --zavier: #1A5F9E;
+    --zavier-light: #D6EAF8;
+    --weekend: #7B2D8B;
+    --weekend-light: #F3E5F5;
+    --accent: #E07B39;
+    --rule: #E0DDD6;
+    --done-bg: #f0f0ee;
+    --done-text: #aaa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ink);
+    color: white;
+    padding: 28px 32px 24px;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  header p {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #aaa;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .progress-bar-wrap {
+    margin-top: 16px;
+    background: #333;
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: #888;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    padding: 14px 32px;
+    background: #f0ede8;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-k { background: var(--kaelen); }
+  .dot-z { background: var(--zavier); }
+  .dot-w { background: var(--weekend); }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 32px;
+    background: #f0ede8;
+    border-bottom: 1px solid var(--rule);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 10px 18px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--ink-soft);
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .main { padding: 24px 32px; max-width: 860px; }
+
+  .day-section { display: none; }
+  .day-section.visible { display: block; }
+
+  .day-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .day-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .day-header .day-note {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .room-block {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .room-title {
+    padding: 10px 16px;
+    background: #FAFAF8;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+
+  .task-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.1s;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: #FAFAF8; }
+  .task-row.done { background: var(--done-bg); }
+
+  .task-row input[type="checkbox"] {
+    margin-top: 2px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .task-content { flex: 1; }
+
+  .task-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .task-row.done .task-name {
+    color: var(--done-text);
+    text-decoration: line-through;
+  }
+
+  .task-detail {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    line-height: 1.5;
+  }
+  .task-row.done .task-detail { color: #ccc; }
+
+  .assignee-badge {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 2px;
+  }
+  .badge-k { background: var(--kaelen-light); color: var(--kaelen); }
+  .badge-z { background: var(--zavier-light); color: var(--zavier); }
+  .badge-w { background: var(--weekend-light); color: var(--weekend); }
+  .badge-all { background: #FFF3E0; color: #E65100; }
+  .badge-you { background: #FCE4EC; color: #880E4F; }
+
+  .tip-box {
+    background: #FFF8F0;
+    border: 1px solid #F5C896;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: #7A4A10;
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .tip-box strong { font-weight: 600; }
+
+  @media (max-width: 600px) {
+    header, .main, .legend, .tabs { padding-left: 16px; padding-right: 16px; }
+    header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Deep Clean <span>HQ</span></h1>
+  <p>Week of June 22 – Weekend of June 28</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 of 0 tasks complete</div>
+  <div class="progress-label" style="margin-top:4px;" id="syncStatus">Connecting...</div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot dot-k"></div> Kaelen (21)</div>
+  <div class="legend-item"><div class="dot dot-z"></div> Zavier (after 5pm)</div>
+  <div class="legend-item"><div class="dot dot-w"></div> Weekend (all three)</div>
+  <div class="legend-item"><div class="dot" style="background:#880E4F"></div> Dad</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showDay('mon')">Mon</button>
+  <button class="tab" onclick="showDay('tue')">Tue</button>
+  <button class="tab" onclick="showDay('wed')">Wed</button>
+  <button class="tab" onclick="showDay('thu')">Thu</button>
+  <button class="tab" onclick="showDay('fri')">Fri</button>
+  <button class="tab" onclick="showDay('sat')">Sat</button>
+  <button class="tab" onclick="showDay('sun')">Sun</button>
+</div>
+
+<div class="main">
+
+<!-- MONDAY -->
+<div class="day-section visible" id="day-mon">
+  <div class="day-header">
+    <h2>Monday, June 22</h2>
+    <span class="day-note">Focus: Kitchen</span>
+  </div>
+  <div class="tip-box"><strong>📋 Note for the boys:</strong> Before starting, clear off all countertops and put dishes away. This makes every other step easier. Kaelen — you've got the bulk of today. Zavier, you're on after 5pm. <strong>Zavier — trash goes out TONIGHT, truck runs Tuesday morning!</strong></div>
+
+  <div class="room-block">
+    <div class="room-title">🍳 Kitchen — Deep Clean</div>
+
+    <div class="task-row" id="task-mon-1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Empty & wipe inside of refrigerator</div>
+        <div class="task-detail">Remove all food and shelves. Wipe shelves with warm soapy water, dry thoroughly. Wipe interior walls. Replace shelves, restock food. Throw away anything expired.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-mon-2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Deep clean stovetop</div>
+        <div class="task-detail">Remove stove grates and soak in hot soapy water for 20 min, then scrub and rinse. While they soak, wipe down the stovetop surface with a degreaser or all-purpose cleaner. Get into the edges and around the burners. Dry everything before putting grates back.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-mon-3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Degrease range hood & filter</div>
+        <div class="task-detail">Remove filter, soak in hot water with dish soap or degreaser for 10 min, scrub and rinse. Wipe down hood exterior with degreaser spray. Let filter dry before replacing.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-mon-4">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe down all cabinets & drawer fronts</div>
+        <div class="task-detail">Use a damp microfiber cloth with a drop of dish soap. Get into corners and handles. Wipe top of upper cabinets if reachable — grease collects up there.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-mon-laundry">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">🧺 Run a load of laundry (Kaelen — daily)</div>
+        <div class="task-detail">Throw in a load today — don't let it pile up all week. Wash, dry, fold, and put away before bed. You have a lot to get through, so staying on it daily is the move.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-mon-5">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Scrub sink & faucet</div>
+        <div class="task-detail">Sprinkle baking soda in sink, scrub with a brush, rinse. Spray faucet with white vinegar, let sit 5 min, scrub with an old toothbrush around the base, wipe dry.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-mon-6">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe countertops & backsplash</div>
+        <div class="task-detail">Use an all-purpose cleaner. Move appliances to get underneath them. Scrub backsplash grout lines with a small brush if needed.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-mon-7b">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe kitchen baseboards</div>
+        <div class="task-detail">Dampen a microfiber cloth with all-purpose cleaner and wipe along all baseboards in the kitchen. Grease and dust build up here more than anywhere else. Get into the corners — a magic eraser handles stubborn spots well.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-mon-7">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Sweep & mop kitchen floor</div>
+        <div class="task-detail">Sweep or vacuum first to get crumbs. Move small items off floor. Mop with floor cleaner. Let dry before walking on it. Pull out the stove slightly to sweep behind it.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🗑️ Trash & Recycling — Out Tonight (Truck Runs Tomorrow AM)</div>
+
+    <div class="task-row" id="task-mon-trash1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Walk every room & collect all trash</div>
+        <div class="task-detail">Kitchen, both bathrooms, both bedrooms, living room, laundry room — empty every single trash can into a large bag. Replace all liners while you're at it.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-mon-trash2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Roll trash bins AND recycling bin to the curb</div>
+        <div class="task-detail">Both the main trash bin and the recycling bin go out tonight. Truck runs Tuesday morning — don't miss it. Make sure recycling has only accepted materials (no loose plastic bags).</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+  </div>
+</div>
+
+<!-- TUESDAY -->
+<div class="day-section" id="day-tue">
+  <div class="day-header">
+    <h2>Tuesday, June 23</h2>
+    <span class="day-note">Focus: Bathrooms</span>
+  </div>
+  <div class="tip-box"><strong>📋 Note:</strong> Each of you owns your own bathroom — Kaelen cleans his, Zavier cleans his after camp. Put on gloves. Spray cleaner and let it sit before scrubbing — it does the work for you. Trash should already be at the curb from last night.</div>
+
+  <div class="room-block">
+    <div class="room-title">🚿 Kaelen's Bathroom — Deep Clean</div>
+
+    <div class="task-row" id="task-tue-1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Scrub shower/tub & tile walls</div>
+        <div class="task-detail">Spray shower cleaner or a mix of dish soap + white vinegar on walls and tub. Let sit 10 min. Scrub tiles and grout with a stiff brush. Rinse thoroughly. For stubborn soap scum, use a Magic Eraser.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-tue-2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Clean shower door or curtain</div>
+        <div class="task-detail">Glass door: spray with white vinegar, scrub with a non-scratch pad, wipe dry with a squeegee or microfiber. Curtain: remove and wash in the washing machine on warm, hang to dry.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-tue-3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Scrub & disinfect toilet (bowl, seat, outside, base)</div>
+        <div class="task-detail">Squirt toilet bowl cleaner inside bowl, let sit while you clean the outside. Wipe tank, seat (top and bottom), lid, and exterior base with disinfectant wipes or spray + paper towels. Then scrub inside bowl with toilet brush. Don't forget hinges.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-tue-4">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Clean sink, faucet & mirror</div>
+        <div class="task-detail">Scrub sink with baking soda. Spray faucet with vinegar, scrub with toothbrush. Spray mirror with glass cleaner, wipe in circular then straight strokes with a microfiber cloth.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-tue-5">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe down vanity, cabinet fronts & light switch</div>
+        <div class="task-detail">Wipe all surfaces with damp cloth + all-purpose cleaner. Don't forget the light switch plate and door handle — germ hotspots.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-tue-6">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Sweep & mop bathroom floor, replace fresh towels & trash bag</div>
+        <div class="task-detail">Sweep, then mop with floor disinfectant. Empty trash can, put in a new liner. Put out fresh hand towels and toilet paper if needed.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-tue-6b">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe bathroom baseboards</div>
+        <div class="task-detail">Wipe all baseboards in your bathroom with a damp cloth and all-purpose cleaner. Get into the corners around the toilet base and under the vanity.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-tue-laundry">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">🧺 Run a load of laundry (Kaelen — daily)</div>
+        <div class="task-detail">Keep chipping away at the pile — another load today. Wash, dry, fold, put away.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🚿 Zavier's Bathroom — Deep Clean (after 5pm)</div>
+
+    <div class="task-row" id="task-tue-z1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Scrub shower/tub & tile walls</div>
+        <div class="task-detail">Spray shower cleaner or dish soap + white vinegar on walls and tub. Let sit 10 min while you do other things, then scrub and rinse. Magic Eraser for stubborn soap scum.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-tue-z2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Scrub & disinfect toilet fully</div>
+        <div class="task-detail">Squirt bowl cleaner inside, let sit. Wipe down tank, seat (top and bottom), lid, and base with disinfectant spray + paper towels. Scrub bowl with brush. Don't skip the hinges.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-tue-z3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Clean sink, faucet & mirror</div>
+        <div class="task-detail">Baking soda in the sink, scrub, rinse. Vinegar on faucet, toothbrush around the base. Glass cleaner on mirror, wipe with microfiber.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-tue-z4">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Sweep, mop floor & replace trash liner</div>
+        <div class="task-detail">Sweep first, then mop with floor disinfectant. Empty trash can, new liner. Fresh towels and toilet paper out.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-tue-z5">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe bathroom baseboards</div>
+        <div class="task-detail">Wipe all baseboards in your bathroom with a damp cloth and all-purpose cleaner. Get into the corners around the toilet base and under the vanity.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+  </div>
+</div>
+
+<!-- WEDNESDAY -->
+<div class="day-section" id="day-wed">
+  <div class="day-header">
+    <h2>Wednesday, June 24</h2>
+    <span class="day-note">Focus: Living Room & Bedrooms</span>
+  </div>
+  <div class="tip-box"><strong>📋 Note:</strong> Work top-to-bottom in every room — dust falls down. Dust ceiling fans and high surfaces first, then furniture, then floors last. Kaelen, tackle the living room today. Zavier, handle his own bedroom after camp.</div>
+
+  <div class="room-block">
+    <div class="room-title">🛋️ Living Room</div>
+
+    <div class="task-row" id="task-wed-1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Dust ceiling fan blades, light fixtures & vents</div>
+        <div class="task-detail">Use a pillowcase over each fan blade (slide on, pull off — traps dust instead of scattering it). Use a duster for light fixtures and AC/heat vents. A vacuum brush attachment works great on vents.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-wed-2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Deep clean upholstered furniture</div>
+        <div class="task-detail">Remove all cushions. Vacuum every surface of the couch/chairs including under cushions. If covers are removable, wash them. Sprinkle baking soda on fabric, let sit 15 min, vacuum up to deodorize.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-wed-3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Dust & wipe all surfaces (TV stand, shelves, tables)</div>
+        <div class="task-detail">Use a microfiber cloth, slightly damp. Move objects off surfaces, wipe, replace. Don't forget TV screen (use a dry microfiber only, no spray directly on screen), remotes, and picture frames.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-wed-4">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Clean windows & sills (interior)</div>
+        <div class="task-detail">Spray glass cleaner on windows, wipe with a microfiber cloth. Wipe window sills and tracks with a damp cloth — use a Q-tip for the track grooves.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-wed-5">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe living room baseboards</div>
+        <div class="task-detail">Damp microfiber cloth with all-purpose cleaner. Go around the full perimeter of the room. Get behind furniture legs if possible and into corners. Dust builds up fast at floor level.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-wed-5b">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Vacuum rugs/carpet & mop hard floors</div>
+        <div class="task-detail">Move furniture if possible to vacuum underneath. Do a slow pass — rushing misses stuff. Mop any hard floor areas. Let dry.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-wed-laundry">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">🧺 Run a load of laundry (Kaelen — daily)</div>
+        <div class="task-detail">Another day, another load. Keep the momentum going — wash, dry, fold, put away.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🛏️ Bedrooms (Zavier's Room)</div>
+
+    <div class="task-row" id="task-wed-6">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Strip bed, wash all bedding (sheets, pillowcases, duvet cover)</div>
+        <div class="task-detail">Wash on warm. While it's washing, move to next tasks. Remake bed when dry.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-wed-7">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Declutter, organize & put away all items off the floor</div>
+        <div class="task-detail">Everything off the floor. Clothes go away or in hamper. Make a donate pile for anything unused. This is required before the floor can be vacuumed.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-wed-8">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Dust surfaces, wipe baseboards & vacuum floor</div>
+        <div class="task-detail">Dust dresser, desk, shelves. Wipe down light switches. Wipe baseboards with a damp cloth all the way around the room. Then vacuum floor including under the bed.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-wed-9">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wash dog's bedding & any dog blankets</div>
+        <div class="task-detail">Toss dog bed cover or blankets in the wash on warm. While it's running, wipe down the dog crate or sleeping area with a damp cloth. Let dry fully before putting back — damp dog bedding mildews fast.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-wed-10">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Clean dog's food & water bowls</div>
+        <div class="task-detail">Wash both bowls with hot soapy water, scrub, rinse thoroughly, dry, and refill. If there's a mat underneath, wipe that down too.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+  </div>
+</div>
+
+<!-- THURSDAY -->
+<div class="day-section" id="day-thu">
+  <div class="day-header">
+    <h2>Thursday, June 25</h2>
+    <span class="day-note">Focus: Laundry Room + Kaelen's Room</span>
+  </div>
+  <div class="tip-box"><strong>📋 Note:</strong> Kaelen, deep clean your own room today. Zavier handles the laundry room and the Litter Robot waste drawer — it needs to be emptied by today. Dad will do the full deep clean of the Litter Robot when he's home.</div>
+
+  <div class="room-block">
+    <div class="room-title">🧺 Laundry Room</div>
+
+    <div class="task-row" id="task-thu-1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Run washer cleaning cycle</div>
+        <div class="task-detail">Set washer to its "Clean" or "Tub Clean" cycle. Add a washer cleaning tablet or 2 cups white vinegar + ½ cup baking soda. Run the full cycle empty. Wipe door seal/gasket dry with a cloth after.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-thu-2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Clean dryer lint trap & exterior</div>
+        <div class="task-detail">Remove the lint trap, clean all lint off it. Use a vacuum hose to vacuum inside the lint trap slot. Wipe dryer exterior and drum interior with a damp cloth.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-thu-3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe baseboards, surfaces, shelves & sweep/mop floor</div>
+        <div class="task-detail">Wipe baseboards first, then the shelf above washer/dryer, detergent containers, and any cabinets. Sweep floor, mop if hard floor. Pull appliances out slightly if possible to sweep behind.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+
+    <div class="task-row" id="task-thu-lr">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Empty Litter Robot waste drawer</div>
+        <div class="task-detail">Pull out the waste drawer from the bottom of the Litter Robot. Tie off the liner bag and replace it with a fresh one. Do NOT try to deep clean the unit — Dad's handling that. Just empty the drawer and you're done.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🛏️ Kaelen's Bedroom</div>
+
+    <div class="task-row" id="task-thu-4">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Strip bed & wash all bedding</div>
+        <div class="task-detail">Wash sheets, pillowcases, and duvet cover on warm. Remake when done.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-thu-5">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Full room declutter — floor cleared, everything in its place</div>
+        <div class="task-detail">Everything off the floor. Create a donate pile. Organize desk and dresser surfaces.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-thu-6">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Dust all surfaces, wipe baseboards, vacuum floor & under bed</div>
+        <div class="task-detail">Top-to-bottom: ceiling fan → shelves → desk → dresser → baseboards → floor. Don't forget light switch and door handle. Wipe baseboards all the way around the room before vacuuming.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-thu-laundry">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">🧺 Run a load of laundry (Kaelen — daily)</div>
+        <div class="task-detail">Keep going — another load today. Wash, dry, fold, put away. You're in the home stretch.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+  </div>
+</div>
+
+<!-- FRIDAY -->
+<div class="day-section" id="day-fri">
+  <div class="day-header">
+    <h2>Friday, June 26</h2>
+    <span class="day-note">Focus: Catch-up + Prep for Weekend</span>
+  </div>
+  <div class="tip-box"><strong>📋 Note:</strong> Today is the buffer day. If anything from earlier this week is still undone, finish it. Then do these Friday prep tasks so Saturday morning starts smooth. Both boys should compare notes and make sure nothing was missed.</div>
+
+  <div class="room-block">
+    <div class="room-title">✅ Catch-Up & Weekend Prep</div>
+
+    <div class="task-row" id="task-fri-1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Do a walkthrough of all completed rooms — check for missed spots</div>
+        <div class="task-detail">Go into each cleaned room and look at: corners, under furniture, light switches, trash cans emptied, surfaces clear. Make a short list of anything that still needs attention.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-fri-laundry">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">🧺 Finish all remaining laundry (Kaelen)</div>
+        <div class="task-detail">Last day to get it all done — knock out whatever's left. Everything washed, dried, folded, and put away before the weekend. No laundry pile going into Saturday.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-fri-3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Gather all cleaning supplies & tools for the garage/outdoor work</div>
+        <div class="task-detail">Round up: broom, mop, bucket, trash bags, degreaser, paper towels, garden hose (if available). Set them by the garage or back door so Saturday starts immediately.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier (5pm+)</span>
+    </div>
+  </div>
+</div>
+
+<!-- SATURDAY -->
+<div class="day-section" id="day-sat">
+  <div class="day-header">
+    <h2>Saturday, June 27</h2>
+    <span class="day-note">All Three — Garage + Outdoor</span>
+  </div>
+  <div class="tip-box"><strong>📋 Note for you:</strong> Welcome back! Hit the garage first thing — it takes the longest. Afternoon is all outdoors. Kaelen runs the mower and weed eater, Zavier works flower beds and patio. You'll handle weed spraying on the driveway/sidewalk and the gate latch (remember to stop at Lowe's for the latch kit first if you haven't yet).</div>
+
+  <div class="room-block">
+    <div class="room-title">🚗 Garage</div>
+
+    <div class="task-row" id="task-sat-1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Empty garage — pull everything out onto the driveway</div>
+        <div class="task-detail">Everything comes out so the floor can be swept and so you can make decisions about what stays. Group items by category as you pull them out.</div>
+      </div>
+      <span class="assignee-badge badge-w">All Three</span>
+    </div>
+
+    <div class="task-row" id="task-sat-2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Sort & purge — donate, trash, or keep</div>
+        <div class="task-detail">Make three piles: keep, donate/sell, trash. Be ruthless — if it hasn't been used in 2 years, it goes. Load trash and donate items into bags/boxes immediately.</div>
+      </div>
+      <span class="assignee-badge badge-w">All Three</span>
+    </div>
+
+    <div class="task-row" id="task-sat-3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Sweep & hose down garage floor</div>
+        <div class="task-detail">Sweep all dust, dirt and debris into a pile and bag it. If there are oil stains, pour kitty litter or baking soda on them, let sit 10 min, sweep up, then scrub with degreaser. Hose down if drainage allows.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-sat-4">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe down shelving units & storage bins</div>
+        <div class="task-detail">Wipe down all shelves with a damp cloth. Wipe lids of totes/bins before putting them back.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier</span>
+    </div>
+
+    <div class="task-row" id="task-sat-5">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Reorganize & put everything back intentionally</div>
+        <div class="task-detail">Group like with like: tools together, sports gear together, seasonal items together. Frequently used items at front. Put boxes/totes on shelves off the floor.</div>
+      </div>
+      <span class="assignee-badge badge-w">All Three</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🌿 Yard — Mowing & Weed Eating</div>
+
+    <div class="task-row" id="task-sat-mow1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Mow front yard</div>
+        <div class="task-detail">Mow in straight overlapping rows — don't rush or you'll leave strips. Bag or mulch clippings based on how long the grass is (bag if it's overgrown). Check for obstacles before you start.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-sat-mow2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Mow back yard</div>
+        <div class="task-detail">Same approach as front. Watch for dog waste in the back yard before mowing — do a quick walk-through first to clear anything. Check the perimeter near the fence.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-sat-we1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Weed eat front yard — edges, sidewalk line & fence line</div>
+        <div class="task-detail">Trim along the sidewalk, driveway edge, and any fence line in the front. Keep the weed eater at a consistent angle for a clean line. Wear eye protection — debris flies.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-sat-we2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Weed eat back yard — edges, fence line & around obstacles</div>
+        <div class="task-detail">Trim along the fence, around trees or posts, and any tight spots the mower can't reach. Go slow around the base of fences so you don't nick them.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🌸 Flower Beds</div>
+
+    <div class="task-row" id="task-sat-fb1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Pull weeds from all flower beds</div>
+        <div class="task-detail">Pull weeds by the root — just snapping them off means they'll be back in a week. Work methodically bed by bed. Bag up everything pulled.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier</span>
+    </div>
+
+    <div class="task-row" id="task-sat-fb2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Edge flower beds & rake/tidy mulch or soil</div>
+        <div class="task-detail">Use a hand trowel or edger to define the border between bed and grass. Rake mulch so it's evenly distributed, not piled against plant stems.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🏡 Dad's Outdoor Tasks</div>
+
+    <div class="task-row" id="task-sat-dad1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Spray weeds in driveway & sidewalk cracks</div>
+        <div class="task-detail">Apply weed killer to all cracks in the driveway and sidewalk. Work in sections so you don't miss any. Best done in the morning on a dry, calm day — avoid spraying near flower beds.</div>
+      </div>
+      <span class="assignee-badge badge-you">Dad</span>
+    </div>
+
+    <div class="task-row" id="task-sat-dad2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Replace gate latch</div>
+        <div class="task-detail">Stop at Lowe's for the latch kit before coming home if you haven't already. Remove the old latch hardware (keep screws if they're still good). Install new latch per kit instructions. Test open and close several times before putting tools away.</div>
+      </div>
+      <span class="assignee-badge badge-you">Dad</span>
+    </div>
+
+    <div class="task-row" id="task-sat-dad3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Deep clean Litter Robot</div>
+        <div class="task-detail">Power off and unplug. Remove the globe and waste drawer. Wash the globe interior with soap and water, rinse thoroughly, let air dry completely before reassembling — do NOT reassemble while wet. Wipe down the base unit with a damp cloth. Reinstall, power on, and run a manual cycle to confirm it's working.</div>
+      </div>
+      <span class="assignee-badge badge-you">Dad</span>
+    </div>
+  </div>
+
+  <div class="room-block">
+    <div class="room-title">🌿 Patio & Garden Shed</div>
+
+    <div class="task-row" id="task-sat-6">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Sweep patio/deck — remove all furniture first</div>
+        <div class="task-detail">Move furniture aside. Sweep thoroughly, including corners and edges. Bag up debris.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier</span>
+    </div>
+
+    <div class="task-row" id="task-sat-7">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Scrub & rinse outdoor furniture</div>
+        <div class="task-detail">Mix dish soap + water in a bucket. Scrub chairs, table, and cushions (if outdoor-rated). Rinse with a hose. Let dry in the sun before putting back.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-sat-shed1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Straighten garden shed</div>
+        <div class="task-detail">Pull everything out or move it to one side. Sweep the floor. Group tools by type — long-handled tools together, bags of soil/mulch together, power tools together. Hang anything that can be hung. Nothing should be on the floor that doesn't have to be. Consolidate any half-empty bags of soil or fertilizer.</div>
+      </div>
+      <span class="assignee-badge badge-w">All Three</span>
+    </div>
+  </div>
+</div>
+
+<!-- SUNDAY -->
+<div class="day-section" id="day-sun">
+  <div class="day-header">
+    <h2>Sunday, June 28</h2>
+    <span class="day-note">All Three — Finishing Touches & Final Walk</span>
+  </div>
+  <div class="tip-box"><strong>📋 Note:</strong> This is the victory lap. Light tasks, high impact. Do a full walkthrough together as a family and check everything off. The goal is to finish feeling genuinely done — not "good enough."</div>
+
+  <div class="room-block">
+    <div class="room-title">🏁 Final Pass — Whole House</div>
+
+    <div class="task-row" id="task-sun-1">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Wipe all interior door handles, light switches & baseboards</div>
+        <div class="task-detail">Go room by room with disinfectant wipes. Hit every door handle, light switch, and run a damp cloth along baseboards throughout the house. Easy to miss, huge difference when done.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier</span>
+    </div>
+
+    <div class="task-row" id="task-sun-2">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Clean all interior mirrors & glass</div>
+        <div class="task-detail">Every mirror in the house — bathrooms, bedrooms, entryway. Glass cleaner + microfiber cloth. Check for streaks by looking at the mirror from an angle.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-sun-3">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Final vacuum of all carpeted rooms & rugs</div>
+        <div class="task-detail">One final pass through every room that has carpet or rugs. This picks up anything that got tracked in during the week's cleaning.</div>
+      </div>
+      <span class="assignee-badge badge-k">Kaelen</span>
+    </div>
+
+    <div class="task-row" id="task-sun-4">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Take out any remaining trash and replace all liners</div>
+        <div class="task-detail">Final trash run — every can in the house. Fresh liners in all of them.</div>
+      </div>
+      <span class="assignee-badge badge-z">Zavier</span>
+    </div>
+
+    <div class="task-row" id="task-sun-5">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Family walkthrough — inspect every room together</div>
+        <div class="task-detail">All three of you walk through every room. Use the checklist on the previous days to confirm tasks are done. Anything that needs a quick touch-up, do it now. This is the sign-off inspection.</div>
+      </div>
+      <span class="assignee-badge badge-w">All Three</span>
+    </div>
+
+    <div class="task-row" id="task-sun-6">
+      <input type="checkbox" onchange="toggleDone(this)">
+      <div class="task-content">
+        <div class="task-name">Celebrate 🎉 — order food, watch a movie, whatever feels good</div>
+        <div class="task-detail">You all did it. A clean home is worth celebrating. Acknowledge the boys' work — they showed up for the week.</div>
+      </div>
+      <span class="assignee-badge badge-w">All Three</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<script>
+  const allDays = ['mon','tue','wed','thu','fri','sat','sun'];
+
+  // ── Sync indicator ───────────────────────────────────────────────
+  function setSyncStatus(status) {
+    // status: 'ok' | 'saving' | 'error'
+    const el = document.getElementById('syncStatus');
+    if (!el) return;
+    const msgs = { ok: '✅ Saved on this device', saving: '⏳ Saving...', error: '⚠️ Could not save' };
+    const colors = { ok: '#2D6A4F', saving: '#E07B39', error: '#c0392b' };
+    el.textContent = msgs[status] || '';
+    el.style.color = colors[status] || '#888';
+  }
+
+  // ── Apply a state object to all checkboxes ────────────────────────
+  function applyState(state) {
+    document.querySelectorAll('.task-row').forEach(row => {
+      const cb = row.querySelector('input[type="checkbox"]');
+      const checked = !!state[row.id];
+      cb.checked = checked;
+      row.classList.toggle('done', checked);
+    });
+    updateProgress();
+  }
+
+  // ── Local persistence (this device only — no server needed) ───────
+  const STORAGE_KEY = 'deepCleanHQ.state';
+
+  function loadLocalState() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveLocalState(state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ── Load saved state from this device ─────────────────────────────
+  function fetchState() {
+    applyState(loadLocalState());
+    setSyncStatus('ok');
+  }
+
+  // ── Save a single checkbox change to this device ──────────────────
+  function pushUpdate(id, checked) {
+    const state = loadLocalState();
+    state[id] = checked;
+    setSyncStatus(saveLocalState(state) ? 'ok' : 'error');
+  }
+
+  // ── Tab switching ─────────────────────────────────────────────────
+  function showDay(day) {
+    allDays.forEach((d, i) => {
+      document.getElementById('day-' + d).classList.toggle('visible', d === day);
+      document.querySelectorAll('.tab')[i].classList.toggle('active', d === day);
+    });
+  }
+
+  // ── Checkbox handler ──────────────────────────────────────────────
+  function toggleDone(checkbox) {
+    const row = checkbox.closest('.task-row');
+    row.classList.toggle('done', checkbox.checked);
+    updateProgress();
+    pushUpdate(row.id, checkbox.checked);
+  }
+
+  // ── Progress bar ──────────────────────────────────────────────────
+  function updateProgress() {
+    const allBoxes = document.querySelectorAll('.task-row input[type="checkbox"]');
+    const total = allBoxes.length;
+    const done = [...allBoxes].filter(cb => cb.checked).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = done + ' of ' + total + ' tasks complete (' + pct + '%)';
+  }
+
+  // ── Boot: load saved state from this device ───────────────────────
+  fetchState();
+</script>
+</body>
+</html>
